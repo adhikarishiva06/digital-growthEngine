@@ -6,34 +6,34 @@ import { Users, ShieldCheck, MessageSquarePlus } from "lucide-react";
 const outcomes = [
   {
     id: "discovery",
-    benefit: "Rapid Customer Discovery",
-    description: "We put your brand in front of thousands of people in your local area who don't follow you yet. Watch your reach explode as we capture new attention every single day.",
+    benefit: "More People Finding You",
+    description: "We post where local people already look, and keep your Google profile right so you’re easy to find and easy to reach.",
     icon: Users,
-    color: "bg-blue-100 text-blue-600",
+    color: "bg-purple-100 text-purple-600",
   },
   {
     id: "authority",
-    benefit: "Unshakable Authority & Trust",
-    description: "We position you as the undisputed expert in your niche. By providing high-value insights and showcasing your best work, we make sure prospects choose you over the competition.",
+    benefit: "More People Trusting You",
+    description: "Real photos, current hours and answered reviews. When someone checks you out, your page looks open and cared for.",
     icon: ShieldCheck,
     color: "bg-purple-100 text-purple-600",
   },
   {
     id: "retention",
-    benefit: "Audience Retention & Lead Generation",
-    description: "We don't just get you followers; we keep them engaged. We turn passive scrollers into active community members and trigger direct conversations that lead straight to sales.",
+    benefit: "More of Them Buying",
+    description: "We answer comments and messages every day, so a question about booking doesn’t sit there until next week.",
     icon: MessageSquarePlus,
-    color: "bg-pink-100 text-pink-600",
+    color: "bg-purple-100 text-purple-600",
   }
 ];
 
 export default function HowWeHelpSection() {
   return (
-    <section className="py-20 bg-slate-50 border-t border-slate-200">
+    <section className="py-20 bg-white">
       <div className="container mx-auto px-4 md:px-6">
         <div className="text-center mb-16">
           <h2 className="text-3xl md:text-5xl font-bold tracking-tight text-slate-900 mb-4">
-            The Results You Can Expect
+            What We Work Toward
           </h2>
           <p className="text-lg text-slate-600 max-w-2xl mx-auto">
             Everything we do comes back to three things: more people finding you, more people trusting you, and more of them buying.
@@ -46,11 +46,11 @@ export default function HowWeHelpSection() {
             return (
               <motion.div 
                 key={outcome.id}
-                initial={{ opacity: 0, y: 20 }}
+                initial={{ opacity: 0, y: 16 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: index * 0.1 }}
-                className="bg-white rounded-2xl p-8 border border-slate-200 shadow-sm hover:shadow-xl transition-all relative overflow-hidden flex flex-col"
+                transition={{ duration: 0.35, delay: index * 0.07 }}
+                className="bg-white rounded-2xl p-8 border border-slate-200 shadow-sm lift-card relative overflow-hidden flex flex-col"
               >
                 {/* Decorative background shape */}
                 <div className={`absolute -right-8 -top-8 w-24 h-24 rounded-full opacity-20 ${outcome.color.split(' ')[0]}`}></div>

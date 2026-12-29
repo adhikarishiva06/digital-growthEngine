@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Check, ChevronRight, ChevronLeft, Send, PlayCircle, Image as ImageIcon, History } from "lucide-react";
+import { sendLead } from "@/lib/sendLead";
 
 const InstagramIcon = (props: any) => (
   <svg viewBox="0 0 24 24" {...props}>
@@ -64,7 +65,7 @@ const contentTypes = [
 export default function CustomQuoteBuilder() {
   const [step, setStep] = useState(1);
   const [config, setConfig] = useState<Config>({ platforms: [], deliverables: {} });
-  const [formState, setFormState] = useState<"idle" | "submitting" | "success">("idle");
+  const [formState, setFormState] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [contactInfo, setContactInfo] = useState({ name: "", email: "", phone: "", business: "" });
 
   const togglePlatform = (platform: Platform) => {
@@ -132,7 +133,7 @@ export default function CustomQuoteBuilder() {
 
     const payload = {
       _subject: `New Custom Quote Request from ${contactInfo.name}`,
-      _autoresponse: "Hi there,\n\nThank you for building a custom package with Digital Growth Engine! We have received your custom quote request. Our team is reviewing your selected deliverables and will reach out shortly to discuss the next steps.\n\nBest,\nThe Digital Growth Engine Team",
+      _autoresponse: "Hi there,\n\nThank you for building a custom package with Digi Growth Engine! We have your request and will reply with a price within 2 business days.\n\nBest,\nThe Digi Growth Engine Team",
       name: contactInfo.name,
       email: contactInfo.email,
       phone: contactInfo.phone,
@@ -140,20 +141,9 @@ export default function CustomQuoteBuilder() {
       Configuration: formattedOrder,
     };
 
-    fetch("https://formsubmit.co/ajax/digigrowthengine@gmail.com", {
-      method: "POST",
-      headers: {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json'
-      },
-      body: JSON.stringify(payload)
-    })
-      .then(res => res.json())
+    sendLead(payload)
       .then(() => setFormState("success"))
-      .catch(err => {
-        console.error(err);
-        setFormState("idle");
-      });
+      .catch(() => setFormState("error"));
   };
 
   const slideVariants = {
@@ -163,33 +153,29 @@ export default function CustomQuoteBuilder() {
   };
 
   return (
-    <div className="w-full max-w-4xl mx-auto bg-white rounded-3xl shadow-2xl border border-slate-100 overflow-hidden min-h-[600px] flex flex-col">
-      {/* Progress Header */}
-      <div className="bg-slate-50 px-8 py-6 border-b border-slate-100 flex items-center justify-between">
-        <div>
-          <h2 className="text-xl font-bold text-slate-900">Custom Growth Engine</h2>
-          <p className="text-sm text-slate-500 font-medium mt-1">Build your tailored content strategy</p>
-        </div>
-        <div className="flex gap-2">
+    <div data-card="" className="flex min-h-[34rem] w-full flex-col self-start bg-white text-slate-900">
+      {/* Progress */}
+      <div className="px-6 pt-8 md:px-10 md:pt-10">
+        <div className="flex gap-2" role="img" aria-label={`Step ${step} of 3`}>
           {[1, 2, 3].map(i => (
-            <div key={i} className={`h-2.5 rounded-full transition-all duration-500 ${step >= i ? 'w-8 bg-purple-600' : 'w-2.5 bg-slate-200'}`} />
+            <div key={i} className={`h-1.5 flex-1 rounded-full transition-colors duration-500 ${step >= i ? 'bg-purple-600' : 'bg-slate-200'}`} />
           ))}
         </div>
       </div>
 
       {/* Main Content Area */}
-      <div className="flex-1 p-8 md:p-12 relative overflow-hidden">
+      <div className="relative flex-1 p-6 md:p-10">
         <AnimatePresence mode="wait">
           
           {/* STEP 1: PLATFORMS */}
           {step === 1 && (
             <motion.div key="step1" variants={slideVariants} initial="hidden" animate="visible" exit="exit" className="space-y-8">
-              <div className="text-center max-w-lg mx-auto mb-10">
-                <h3 className="text-3xl font-black text-slate-900 mb-4">Choose Your Battlegrounds</h3>
-                <p className="text-slate-600">Where does your ideal audience spend their time? Select the primary channels you want to dominate.</p>
+              <div className="mb-8">
+                <h2 className="mb-3 font-sub! text-[1.75rem]! md:text-3xl!">Where Do You Want to Post?</h2>
+                <p className="text-slate-600">Pick the platforms your customers use.</p>
               </div>
 
-              <div className="grid md:grid-cols-3 gap-6">
+              <div className="grid grid-cols-3 gap-3 md:gap-4">
                 {platformsList.map(p => {
                   const isSelected = config.platforms.includes(p.id);
                   const Icon = p.icon;
@@ -197,17 +183,17 @@ export default function CustomQuoteBuilder() {
                     <button
                       key={p.id}
                       onClick={() => togglePlatform(p.id)}
-                      className={`relative flex flex-col items-center justify-center p-8 rounded-2xl border-2 transition-all group ${
+                      className={`relative flex flex-col items-center justify-center cursor-pointer px-2 py-8 border-2 md:py-12 transition-all group ${
                         isSelected ? `border-purple-600 bg-purple-50 shadow-md` : `border-slate-200 hover:border-purple-200 bg-white`
                       }`}
                     >
-                      <div className={`absolute top-4 right-4 w-6 h-6 rounded-md border-2 flex items-center justify-center transition-colors ${isSelected ? 'bg-purple-600 border-purple-600' : 'border-slate-300'}`}>
+                      <div className={`absolute top-2.5 right-2.5 w-5 h-5 md:top-4 md:right-4 md:w-6 md:h-6 rounded-md border-2 flex items-center justify-center transition-colors ${isSelected ? 'bg-purple-600 border-purple-600' : 'border-slate-300'}`}>
                         {isSelected && <Check className="w-4 h-4 text-white" strokeWidth={3} />}
                       </div>
-                      <div className={`w-16 h-16 rounded-2xl flex items-center justify-center mb-4 transition-all duration-300 group-hover:scale-110 ${isSelected ? p.color : 'bg-slate-50 opacity-50 grayscale hover:grayscale-0 hover:opacity-100'}`}>
+                      <div className={`w-16 h-16 rounded-2xl flex items-center justify-center mb-4 transition-all duration-300 group-hover:scale-110 ${isSelected ? p.color : 'bg-slate-50 '}`}>
                         <Icon className="w-8 h-8" />
                       </div>
-                      <span className={`text-lg font-bold ${isSelected ? 'text-purple-900' : 'text-slate-700'}`}>{p.name}</span>
+                      <span className={`font-bold md:text-lg ${isSelected ? 'text-purple-900' : 'text-slate-700'}`}>{p.name}</span>
                     </button>
                   );
                 })}
@@ -217,31 +203,31 @@ export default function CustomQuoteBuilder() {
 
           {/* STEP 2: DELIVERABLES */}
           {step === 2 && (
-            <motion.div key="step2" variants={slideVariants} initial="hidden" animate="visible" exit="exit" className="space-y-10 pb-20">
-              <div className="text-center max-w-lg mx-auto">
-                <h3 className="text-3xl font-black text-slate-900 mb-4">Build Your Engine</h3>
-                <p className="text-slate-600">Consistency is the ultimate growth hack. Configure the content mix and frequency for each platform.</p>
+            <motion.div key="step2" variants={slideVariants} initial="hidden" animate="visible" exit="exit" className="space-y-10">
+              <div className="">
+                <h2 className="mb-3 font-sub! text-[1.75rem]! md:text-3xl!">What and How Often?</h2>
+                <p className="text-slate-600">Choose the kinds of posts and how many a week.</p>
               </div>
 
-              <div className="space-y-8 max-h-[400px] overflow-y-auto pr-2 pb-4">
+              <div className="space-y-6">
                 {config.platforms.map(platform => {
                   const pData = platformsList.find(p => p.id === platform)!;
                   const Icon = pData.icon;
                   const deliv = config.deliverables[platform]!;
 
                   return (
-                    <div key={platform} className="bg-slate-50 border border-slate-200 rounded-2xl p-6 md:p-8">
+                    <div key={platform} className="bg-[#faf7f4] p-5 md:p-8">
                       <div className="flex items-center gap-4 mb-6 pb-6 border-b border-slate-200">
                         <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${pData.color}`}>
                           <Icon className="w-6 h-6" />
                         </div>
-                        <h4 className="text-2xl font-bold text-slate-900">{pData.name} Strategy</h4>
+                        <h3 className="font-sub text-2xl">{pData.name}</h3>
                       </div>
 
                       <div className="space-y-8">
                         {/* Content Types */}
                         <div>
-                          <p className="text-sm font-bold text-slate-900 uppercase tracking-wider mb-4">Content Formats</p>
+                          <p className="mb-4 font-semibold">Content Formats</p>
                           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                             {contentTypes.map(ct => {
                               const isSelected = deliv.types.includes(ct.id as ContentType);
@@ -249,6 +235,7 @@ export default function CustomQuoteBuilder() {
                               return (
                                 <button
                                   key={ct.id}
+                                  aria-pressed={isSelected}
                                   onClick={() => toggleContentType(platform, ct.id as ContentType)}
                                   className={`flex items-center gap-3 p-4 rounded-xl border-2 text-left transition-all ${
                                     isSelected ? 'bg-white border-purple-600 shadow-sm' : 'bg-white border-slate-200 hover:border-purple-300'
@@ -266,13 +253,14 @@ export default function CustomQuoteBuilder() {
 
                         {/* Frequency */}
                         <div>
-                          <p className="text-sm font-bold text-slate-900 uppercase tracking-wider mb-4">Weekly Posting Frequency</p>
+                          <p className="mb-4 font-semibold">Weekly Posting Frequency</p>
                           <div className="flex bg-white border border-slate-200 rounded-xl overflow-hidden p-1">
                             {["1", "3", "5", "7"].map(freq => {
                               const isSelected = deliv.frequency === freq;
                               return (
                                 <button
                                   key={freq}
+                                  aria-pressed={isSelected}
                                   onClick={() => setFrequency(platform, freq)}
                                   className={`flex-1 py-3 text-center text-sm font-bold rounded-lg transition-all ${
                                     isSelected ? 'bg-purple-600 text-white shadow-md' : 'text-slate-600 hover:bg-slate-50'
@@ -294,41 +282,44 @@ export default function CustomQuoteBuilder() {
 
           {/* STEP 3: LEAD CAPTURE */}
           {step === 3 && (
-            <motion.div key="step3" variants={slideVariants} initial="hidden" animate="visible" exit="exit" className="max-w-md mx-auto py-8">
+            <motion.div key="step3" variants={slideVariants} initial="hidden" animate="visible" exit="exit" className="">
               {formState === "success" ? (
-                <div className="text-center py-12">
-                  <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                <div className="py-8">
+                  <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mb-6">
                     <Check className="w-10 h-10 text-green-600" />
                   </div>
-                  <h3 className="text-3xl font-black text-slate-900 mb-4">Strategy Received!</h3>
+                  <h2 className="mb-3 font-sub! text-[1.75rem]! md:text-3xl!">Request received</h2>
                   <p className="text-slate-600 text-lg">
-                    We've received your custom configuration. We'll review your selections and reach out within 24 hours to discuss execution.
+                    We’ll look at what you picked and reply with a price within 2 business days.
                   </p>
                 </div>
               ) : (
                 <>
-                  <div className="text-center mb-10">
-                    <h3 className="text-3xl font-black text-slate-900 mb-4">Lock In Your Strategy</h3>
-                    <p className="text-slate-600">Enter your details below so we can analyze your profiles and prepare your custom quote.</p>
+                  <div className="mb-8">
+                    <h2 className="mb-3 font-sub! text-[1.75rem]! md:text-3xl!">Where Should We Send It?</h2>
+                    <p className="text-slate-600">Leave your details and we’ll prepare your quote.</p>
                   </div>
 
-                  <form className="space-y-5">
+                  <form id="package-form" onSubmit={handleSubmit} className="space-y-5">
                     <div>
-                      <label className="block text-sm font-bold text-slate-700 mb-1.5">Full Name</label>
-                      <input required type="text" value={contactInfo.name} onChange={e => setContactInfo({...contactInfo, name: e.target.value})} className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-purple-600 outline-none" placeholder="John Doe" />
+                      <label htmlFor="packageName" className="block text-sm font-bold text-slate-700 mb-1.5">Your Name</label>
+                      <input required id="packageName" autoComplete="name" type="text" value={contactInfo.name} onChange={e => setContactInfo({...contactInfo, name: e.target.value})} className="w-full border-b border-slate-400 bg-transparent py-2.5 text-lg outline-none placeholder:text-slate-500 focus:border-purple-600 focus:shadow-[0_1px_0_#800020]" placeholder="Jane Doe" />
                     </div>
                     <div>
-                      <label className="block text-sm font-bold text-slate-700 mb-1.5">Business Name</label>
-                      <input required type="text" value={contactInfo.business} onChange={e => setContactInfo({...contactInfo, business: e.target.value})} className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-purple-600 outline-none" placeholder="Acme Corp" />
+                      <label htmlFor="packageBusiness" className="block text-sm font-bold text-slate-700 mb-1.5">Business Name</label>
+                      <input required id="packageBusiness" autoComplete="organization" type="text" value={contactInfo.business} onChange={e => setContactInfo({...contactInfo, business: e.target.value})} className="w-full border-b border-slate-400 bg-transparent py-2.5 text-lg outline-none placeholder:text-slate-500 focus:border-purple-600 focus:shadow-[0_1px_0_#800020]" placeholder="Your Business" />
                     </div>
                     <div>
-                      <label className="block text-sm font-bold text-slate-700 mb-1.5">Email Address</label>
-                      <input required type="email" value={contactInfo.email} onChange={e => setContactInfo({...contactInfo, email: e.target.value})} className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-purple-600 outline-none" placeholder="john@example.com" />
+                      <label htmlFor="packageEmail" className="block text-sm font-bold text-slate-700 mb-1.5">Email</label>
+                      <input required id="packageEmail" autoComplete="email" type="email" value={contactInfo.email} onChange={e => setContactInfo({...contactInfo, email: e.target.value})} className="w-full border-b border-slate-400 bg-transparent py-2.5 text-lg outline-none placeholder:text-slate-500 focus:border-purple-600 focus:shadow-[0_1px_0_#800020]" placeholder="jane@yourbusiness.com" />
                     </div>
                     <div>
-                      <label className="block text-sm font-bold text-slate-700 mb-1.5">Phone Number</label>
-                      <input required type="tel" value={contactInfo.phone} onChange={e => setContactInfo({...contactInfo, phone: e.target.value})} className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-purple-600 outline-none" placeholder="(555) 123-4567" />
+                      <label htmlFor="packagePhone" className="block text-sm font-bold text-slate-700 mb-1.5">Phone (optional)</label>
+                      <input id="packagePhone" autoComplete="tel" type="tel" value={contactInfo.phone} onChange={e => setContactInfo({...contactInfo, phone: e.target.value})} className="w-full border-b border-slate-400 bg-transparent py-2.5 text-lg outline-none placeholder:text-slate-500 focus:border-purple-600 focus:shadow-[0_1px_0_#800020]" placeholder="(555) 123-4567" />
                     </div>
+                    {formState === "error" && (
+                      <p role="alert" className="text-sm text-red-700">That didn’t send. Try again, or email hello@digigrowthengine.com.</p>
+                    )}
                   </form>
                 </>
               )}
@@ -340,7 +331,7 @@ export default function CustomQuoteBuilder() {
 
       {/* Footer Navigation */}
       {formState !== "success" && (
-        <div className="bg-slate-50 border-t border-slate-100 p-6 px-8 flex items-center justify-between mt-auto relative z-20">
+        <div className="border-t border-slate-200 p-6 md:px-10 flex items-center justify-between mt-auto relative z-20">
           {step > 1 ? (
             <button
               onClick={() => setStep(step - 1)}
@@ -352,17 +343,21 @@ export default function CustomQuoteBuilder() {
 
           {step < 3 ? (
             <button
+              key="next"
+              type="button"
               onClick={() => setStep(step + 1)}
               disabled={step === 1 && config.platforms.length === 0}
-              className="flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white font-bold px-8 py-3.5 rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-slate-900/20"
+              className="flex items-center gap-2 cursor-pointer rounded-full bg-purple-600 px-5 py-3.5 font-semibold whitespace-nowrap md:px-7 text-white transition-colors hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               Next Step <ChevronRight className="w-5 h-5" />
             </button>
           ) : (
             <button
-              onClick={handleSubmit}
-              disabled={formState === "submitting" || !contactInfo.name || !contactInfo.email || !contactInfo.business}
-              className="flex items-center gap-2 bg-purple-600 hover:bg-purple-700 text-white font-bold px-8 py-3.5 rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-purple-600/30"
+              key="send"
+              type="submit"
+              form="package-form"
+              disabled={formState === "submitting"}
+              className="flex items-center gap-2 cursor-pointer rounded-full bg-purple-600 px-5 py-3.5 font-semibold whitespace-nowrap md:px-7 text-white transition-colors hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {formState === "submitting" ? "Sending..." : "Request Quote"} <Send className="w-4 h-4" />
             </button>

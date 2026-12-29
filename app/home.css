@@ -1,0 +1,149 @@
+/* The "lights on" homepage.
+   Shop picture, sign, pin and heart use the shared rules in globals.css. */
+.lights { --ease: cubic-bezier(0.2, 0.7, 0.2, 1); }
+.look .cp-sans { font-family: var(--font-jost), sans-serif; font-variation-settings: normal; font-weight: 600; font-size: clamp(1.9rem, 3.5vw, 3.4rem); line-height: 1.2; letter-spacing: -0.02em; word-spacing: 0; }
+.look .cp-huge { font-size: clamp(2.9rem, 10.6vw, 11rem); }
+.cp-btn { display: inline-flex; align-items: center; gap: 1.6rem; padding: 0.85rem 1.35rem; border-radius: 99rem; background: #800020; color: #fff; font-size: 1rem; font-weight: 600; transition: background 0.3s, gap 0.3s; }
+.cp-btn::after { content: ""; width: 0.35rem; height: 0.35rem; border-radius: 50%; background: currentColor; transition: scale 0.3s var(--ease); }
+.cp-btn:hover { background: #620018; }
+.cp-btn:hover::after { scale: 2.1; }
+.cp-btn.is-light { background: #fff; color: #4a1b33; }
+.cp-btn.is-light:hover { background: #f7e9e4; }
+.cp-btn:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+
+/* iPhone Safari paints the bars above and below the page in this color. */
+body:has(.lights) { background-color: #2b0716; }
+
+/* See-through menu with a blur that gets stronger toward the top edge. */
+.cp-fog { position: fixed; inset: 0 0 auto; z-index: 40; height: 6.75rem; pointer-events: none; }
+.cp-fog i { position: absolute; inset: 0; }
+.cp-fog i:nth-child(1) { backdrop-filter: blur(1.5px); mask-image: linear-gradient(#000 60%, transparent); }
+.cp-fog i:nth-child(2) { backdrop-filter: blur(5px); mask-image: linear-gradient(#000 40%, transparent 85%); }
+.cp-fog i:nth-child(3) { backdrop-filter: blur(12px); mask-image: linear-gradient(#000 25%, transparent 70%); }
+.lights nav.fixed { background: none; border-color: transparent; backdrop-filter: none; }
+.lights nav.fixed::before { content: ""; position: absolute; inset: 0 0 -1.75rem; z-index: -1; background: linear-gradient(#fff 52%, #ffffffd9 68%, #fff0); opacity: 0; transition: opacity 0.4s; pointer-events: none; }
+.lights nav.fixed.bg-white\/80::before { opacity: 1; }
+/* Keeps the logo readable where a browser skips the blur. */
+.lights nav.fixed[data-veil="true"]::before { background: linear-gradient(#2b0716f2 40%, #2b0716b3 68%, #2b071600); opacity: 1; }
+/* A phone held sideways has no room for the floating button. */
+@media (max-height: 480px) { .sticky-audit { display: none; } }
+.lights nav.fixed[data-shade="true"]::before { background: linear-gradient(#2b0716 62%, #2b0716cc 78%, #2b071600); opacity: 1; }
+.lights nav.fixed:has([aria-expanded="true"]) { background: #fff; }
+.lights nav.fixed img { transition: opacity 0.4s; }
+/* The mark waits until the big name has left the screen. */
+.lights:has(.op:not(.is-lit)) nav.fixed a:has(img) img { opacity: 0; }
+
+/* Opening */
+.op { height: 295svh; background: #1c040e; }
+.op-name { font-weight: 500 !important; font-variation-settings: "opsz" 28 !important; font-size: min(13.6vw, 25svh) !important; line-height: 0.86 !important; letter-spacing: -0.045em !important; margin-left: -0.03em; }
+@media (orientation: portrait) { .op-name { font-size: min(26vw, 16svh) !important; } }
+@media (orientation: landscape) and (max-height: 500px) { .op-name { font-size: 24svh !important; } .op-hero { flex-direction: row !important; align-items: end; padding-bottom: 1rem !important; justify-content: flex-start !important; gap: 1.25rem !important; } .op-hero > div { max-width: 13.5rem; } .op-hero p { font-size: 1rem; line-height: 1.4; } }
+/* Shorter or wider screens: smaller name and a higher picture, so the two people stay in view. */
+@media (orientation: portrait) and (min-aspect-ratio: 1/2) { .op-name { font-size: min(26vw, 13svh) !important; } .op .hero-first { translate: 0 -8%; } }
+/* The first picture is swapped out while the color blur covers it, so the people never overlap. */
+.hero-first { transition: opacity 0s 0.7s; }
+.is-lit .hero-first { opacity: 0; transition-delay: 0s; }
+.op-soft picture img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(1.7) saturate(1.5); scale: 1.1; }
+.op-soft { transition: filter 0.4s; background: #4a1b33; }
+.op-soft::after { content: ""; position: absolute; inset: 0; background: radial-gradient(60% 75% at 62% 8%, #c9627ab3, transparent), radial-gradient(55% 70% at 96% 72%, #b8586fb3, transparent), radial-gradient(60% 80% at 8% 88%, #2b0716, transparent), radial-gradient(45% 60% at 22% 18%, #8a2f4acc, transparent); }
+.is-lit .op-soft { filter: opacity(0); }
+.op:not(.is-lit) :is(.hero-lamps, .hero-trees, .hero-on, .hero-pin, .hero-heart, .hero-sign > span) { animation: none; opacity: 0; }
+
+/* From the dark street to white, through the brand colors */
+.op-ombre { background: linear-gradient(in oklab, #2b071600, #2b0716 13%, #4a0a1e 28%, #7d1c35 43%, #b0485f 56%, #d98a98 68%, #f1c3c6 78%, #fbe6e4 87%, #fff 96%); pointer-events: none; }
+.op-ombre::before { content: ""; position: absolute; inset: 14% 0 6%; mask-image: linear-gradient(transparent, #000 45%, #000 70%, transparent); background: radial-gradient(42% 36% at 84% 60%, #e2869ab3, transparent), radial-gradient(46% 44% at 8% 46%, #b03a5c99, transparent), radial-gradient(38% 28% at 34% 76%, #f3bfc599, transparent); }
+.op-ombre h2 { color: #fff; }
+.op-ombre h2 span span { opacity: 0.25; transition: opacity 0.35s; }
+.op-ombre h2 span span[data-read="true"] { opacity: 1; }
+.look .op-ombre h2 > span:last-child { color: #f9cdd0; }
+.op-thread { transition: opacity 0.4s; pointer-events: none; }
+.op.is-lit .op-thread { opacity: 0; }
+
+/* Before it settles, only the white dot shows. */
+.op-pill { position: relative; display: block; width: 3.5rem; height: 2rem; border-radius: 99rem; background: #ffffff00; transition: background 0.4s; }
+.op-knob { position: absolute; top: 0.2rem; left: 0.2rem; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: #fff; transition: translate 0.45s cubic-bezier(0.5, 0, 0.2, 1); }
+.op-label { opacity: 0; transition: opacity 0.4s, color 0.4s; }
+.op[data-act="2"] .op-label { opacity: 1; }
+.op[data-act="2"] .op-pill { background: #ffffff40; }
+.op.is-lit .op-pill { background: #d4607c; }
+.op.is-lit .op-knob { translate: 1.5rem 0; }
+/* It flips, stays long enough to be seen, then goes. */
+.op-toggle { transition: opacity 0.4s; }
+.op.is-lit .op-toggle { opacity: 0; transition: opacity 0.4s 0.6s; }
+.op-ask { transition: opacity 0.45s, filter 0.45s; }
+.op.is-lit .op-ask { opacity: 0; filter: blur(8px); }
+.op-copy { opacity: 0; translate: 0 2rem; transition: opacity 0.3s, translate 0.3s; }
+.op[data-act="3"] .op-copy { opacity: 1; translate: none; pointer-events: auto; transition: opacity 0.6s 0.5s, translate 0.6s 0.5s var(--ease); }
+.op-line { font-family: var(--font-display), Georgia, serif; font-weight: 600; font-variation-settings: "opsz" 11; font-size: clamp(2.6rem, 5.4vw, 5.6rem); line-height: 1; letter-spacing: -0.03em; }
+@media (orientation: portrait) { .op-line { font-size: 12vw; } }
+
+/* Service cards */
+.sc::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(#1c040ecc, #1c040e33 34%, #1c040e8c 56%, #1c040eeb); }
+.sc::after { content: ""; position: absolute; left: 1.5rem; bottom: 1.5rem; width: 0.4rem; height: 0.4rem; border-radius: 50%; background: #fff; }
+@media (max-width: 1023px) { .sc::after { display: none; } }
+.sc img { transition: scale 1.2s var(--ease); }
+.sc:hover img { scale: 1.07; }
+
+.cs-number { font-size: clamp(2.5rem, 13vw, 3.4rem); font-weight: 600; line-height: 1; letter-spacing: -0.055em; }
+@media (min-width: 1024px) { .cs-number { font-size: clamp(3.4rem, 6.9vw, 7.2rem); } }
+.count-up { display: inline-block; transform-origin: 0 100%; font-variant-numeric: tabular-nums; }
+
+/* Steps on a wire: down the side on phones, across on computers */
+.lt { --dot: 0.9rem; }
+.lt li { position: relative; padding: 0 0 3.25rem 2.75rem; }
+.lt li:last-child { padding-bottom: 0; }
+.lt li::before { content: ""; position: absolute; top: 0.55rem; left: 0; width: var(--dot); height: var(--dot); border-radius: 50%; box-shadow: inset 0 0 0 1.5px #ffffff8c; transition: background 0.35s, box-shadow 0.6s; }
+.lt li:not(:last-child)::after { content: ""; position: absolute; top: 2.1rem; bottom: 0.1rem; left: calc(var(--dot) / 2 - 0.5px); width: 1px; background: linear-gradient(#fff, #fff) 0 0 / 100% 0% no-repeat, #ffffff33; transition: background-size 0.7s var(--ease); }
+.lt li[data-on="true"]::before { background: #fff; box-shadow: 0 0 0 0.35rem #f1c3c62e, 0 0 1.8rem 0.55rem #e2869a99; }
+.lt li[data-on="true"]::after { background-size: 100% 100%; }
+@media (min-width: 1024px) {
+  .lt li { padding: 3.25rem 0 0; }
+  .lt li::before { top: 0; }
+  .lt li:not(:last-child)::after { top: calc(var(--dot) / 2 - 0.5px); bottom: auto; left: 1.7rem; right: -1.2rem; width: auto; height: 1px; background-size: 0% 100%; }
+}
+
+/* Inside pages */
+.pt h1 { font-size: clamp(3rem, 7.6vw, 9rem); line-height: 0.98; }
+.pt-glow { background: radial-gradient(60% 70% at 88% 108%, #b0485f80, transparent), #2b0716; }
+@media (min-width: 1024px) { .pt-shop { mask-image: linear-gradient(90deg, transparent, #000 38%); } }
+@media (max-width: 1023px) { .pt-shop { mask-image: linear-gradient(transparent, #000 22%); } }
+.flat :is(button, img, div) { border-radius: 0; }
+
+/* Dark band with a curved top edge, like a hill */
+.nb { border-radius: 50% 50% 0 0 / clamp(2.5rem, 6vw, 5.5rem) clamp(2.5rem, 6vw, 5.5rem) 0 0; }
+.nb-photo { mask-image: linear-gradient(#000 60%, transparent); opacity: 0.6; }
+
+/* Pricing: a little shade at the top of the photo so the menu stays readable */
+.pm-photo::after { content: ""; position: absolute; inset: 0 0 auto; height: 9rem; background: linear-gradient(#2b0716cc, transparent); }
+
+/* Footer: dark plum that warms to rose at the bottom, behind the name */
+.sf { background: radial-gradient(70% 46% at 78% 104%, #c4587599, transparent), linear-gradient(#2b0716 30%, #4a0a1e 58%, #7d1c35 82%, #9c3350); }
+.sf-name { font-weight: 500; font-variation-settings: "opsz" 28; display: flex; justify-content: space-between; font-size: calc((100vw - 7rem) / 8.55); line-height: 0.95; letter-spacing: -0.035em; white-space: nowrap; }
+.sf-name i { font-style: normal; opacity: 0.16; transition: opacity 0.35s; }
+.sf-name i[data-on="true"] { opacity: 1; }
+@media (max-width: 767px) { .sf-name { flex-direction: column; font-size: 25vw; line-height: 0.88; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .lights *, .lights *::before, .lights *::after { transition-duration: 0.01s !important; transition-delay: 0s !important; }
+  .op-street { transform: none !important; }
+  .sf-name i { opacity: 1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Same light order as the first homepage, started by the switch. At most three flashes in any second. */
+  .is-lit .op-street { transition: scale 2.2s var(--ease); scale: 1; }
+  /* Everything is lit within about 1.5 seconds, so a fast scroller still sees it. */
+  .is-lit .hero-lamps { animation-duration: 0.6s; animation-delay: 0s; }
+  .is-lit .hero-trees { animation-duration: 0.6s; animation-delay: 0.25s; }
+  .is-lit .hero-on { animation-duration: 0.7s; animation-delay: 0.3s; }
+  .is-lit .hero-sign > span:not(.relit) { animation-duration: 0.6s; animation-delay: 0.6s; }
+  .is-lit .hero-pin { animation-duration: 0.55s; animation-delay: 0.9s; }
+  .is-lit .hero-heart { animation-duration: 0.35s; animation-delay: 1.2s; }
+
+  .count-up { scale: 0.45; transition: scale 1.8s cubic-bezier(0.16, 0.8, 0.3, 1); }
+  .count-up.is-seen { scale: 1; }
+
+  @supports (animation-timeline: view()) {
+    @keyframes surface { from { opacity: 0; translate: 0 1.5rem; } }
+    .sc, #faq details { animation: surface linear both; animation-timeline: view(); animation-range: entry 0% entry 45%; }
+  }
+}

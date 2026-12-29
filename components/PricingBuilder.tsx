@@ -1,132 +1,49 @@
+/* eslint-disable @next/next/no-img-element */
 "use client";
 
-import { useState, useMemo } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useCallback, useState } from "react";
 import LeadCaptureModal from "./LeadCaptureModal";
-import { Check, Lock } from "lucide-react";
+import { useBusinessName } from "@/lib/businessName";
 
-type Tier = {
-  id: "silver" | "gold" | "platinum";
-  name: string;
-  low: number;
-  high: number;
-  features: string[];
-  isPopular?: boolean;
-};
+// Short on purpose. The full list goes in the reply people get when they ask for a quote.
+const included = ["3 posts a week: 1 Reel, 1 carousel, 1 photo or graphic", "Comment and message replies", "Google posts and review replies", "Monthly report and call"];
 
-const tiers: Tier[] = [
-  {
-    id: "silver",
-    name: "Silver",
-    low: 500,
-    high: 700,
-    features: ["Basic Social Media Management", "Monthly Reporting", "Standard SEO Audit"],
-  },
-  {
-    id: "gold",
-    name: "Gold",
-    low: 1000,
-    high: 1300,
-    features: ["Advanced Social Strategies", "Bi-weekly Strategy Calls", "Comprehensive SEO Setup", "Content Calendar"],
-    isPopular: true,
-  },
-  {
-    id: "platinum",
-    name: "Platinum",
-    low: 2000,
-    high: 2500,
-    features: ["Every channel, one connected strategy", "Weekly Growth Calls", "Priority Support", "Custom Analytics Dashboard", "Optimized from first click to paying customer"],
-  },
-];
+// The picture shows a camera filming the shop from the opening.
+// A name typed in the opening also shows on the shop inside both screens. The overlay is cropped the same way as the photo.
+const screens = [{ x: 271, y: 137, size: 17, width: 165 }, { x: 243, y: 801, size: 9, width: 100 }];
+
+function FilmingYourShop() {
+  const name = useBusinessName().trim();
+  return (
+    <div aria-hidden="true" className="pm-photo relative aspect-[10/9] overflow-hidden md:aspect-auto">
+      <img src="/images/home/price.webp" alt="" width={796} height={1240} loading="lazy" className="absolute inset-0 h-full w-full object-cover object-top" />
+      {name && (
+        <svg viewBox="0 0 796 1240" preserveAspectRatio="xMidYMin slice" className="screen-sign absolute inset-0 h-full w-full">
+          {screens.map(({ x, y, size, width }) => (
+            <text key={y} x={x} y={y} textAnchor="middle" fontSize={Math.min(size, width / (name.length * 0.55))}>{name}</text>
+          ))}
+        </svg>
+      )}
+    </div>
+  );
+}
 
 export default function PricingBuilder() {
-  const [selectedTier, setSelectedTier] = useState<Tier["id"] | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
-
-  const currentTier = tiers.find(t => t.id === selectedTier);
-
-  const priceRange = useMemo(() => {
-    if (!currentTier) return { low: 0, high: 0 };
-    return { low: currentTier.low, high: currentTier.high };
-  }, [currentTier]);
+  const close = useCallback(() => setIsModalOpen(false), []);
 
   return (
-    <section id="pricing-builder" className="py-24 bg-white relative">
-      <div className="container mx-auto px-4 md:px-6">
-        <div className="text-center mb-16">
-          <h2 className="text-3xl md:text-5xl font-bold tracking-tight text-slate-900">
-            Get Your Growth Diagnostic Pricing
-          </h2>
-          <p className="mt-4 text-lg text-slate-600 max-w-2xl mx-auto">
-            Here's where most clients land. We'll confirm your exact number on one 15-minute call, with no pricing games and no surprise upsells.
-          </p>
-        </div>
-
-        {/* Tier Selector */}
-        <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
-          {tiers.map((tier) => {
-            const isSelected = selectedTier === tier.id;
-            return (
-              <motion.div
-                key={tier.id}
-                whileHover={{ y: -5 }}
-                onClick={() => setSelectedTier(tier.id)}
-                className={`relative cursor-pointer rounded-2xl border-2 transition-all p-8 flex flex-col ${
-                  isSelected 
-                    ? "border-purple-600 shadow-xl shadow-purple-600/10 bg-white" 
-                    : tier.isPopular 
-                      ? "border-purple-200 bg-purple-50/30 hover:border-purple-400" 
-                      : "border-slate-200 bg-white hover:border-slate-300 shadow-sm"
-                }`}
-              >
-                {tier.isPopular && (
-                  <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-purple-600 text-white px-4 py-1 rounded-full text-xs font-bold uppercase tracking-wide">
-                    Most Popular
-                  </div>
-                )}
-                
-                {isSelected && (
-                  <div className="absolute top-4 right-4 text-purple-600">
-                    <Check className="w-6 h-6" />
-                  </div>
-                )}
-
-                <h3 className="text-2xl font-bold text-slate-900">{tier.name}</h3>
-                <div className="mt-2 mb-6 text-slate-500 font-medium">
-                  Starts at ${tier.low} - ${tier.high}/mo
-                </div>
-                
-                <ul className="space-y-3 mb-8 flex-1">
-                  {tier.features.map((feature, i) => (
-                    <li key={i} className="flex items-start text-slate-700 text-sm">
-                      <Check className="w-5 h-5 text-purple-500 mr-2 shrink-0" />
-                      <span>{feature}</span>
-                    </li>
-                  ))}
-                </ul>
-                
-                <button 
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setSelectedTier(tier.id);
-                    setIsModalOpen(true);
-                  }}
-                  className="w-full py-3 rounded-lg font-bold transition-colors bg-purple-600 text-white hover:bg-purple-700 shadow-md"
-                >
-                  Book Free Consultation
-                </button>
-              </motion.div>
-            );
-          })}
-        </div>
+    <section id="pricing-builder" data-dark="" className="mb-20 grid bg-[#2b0716] text-white md:mb-32 md:min-h-[40rem] md:grid-cols-2 lg:min-h-svh">
+      <FilmingYourShop />
+      <div className="flex flex-col justify-center px-5 pt-12 pb-16 md:px-10 md:py-20 lg:px-[6vw]">
+        <h2 className="text-balance">Plans Start at $999 a Month</h2>
+        <ul className="mt-8 grid gap-3 text-lg text-white/90 md:mt-10 md:text-xl">{included.map((item) => <li key={item}>{item}</li>)}</ul>
+        <p className="mt-8 max-w-md text-pretty leading-relaxed text-white/90 md:mt-10">We start with a 3-month contract, because marketing takes time to show. You pay monthly, and you can leave early if we don’t do what’s in your plan. Otherwise, all 3 months are due. After that, your plan keeps going each month. To stop, just give us 30 days’ notice.</p>
+        <button onClick={() => setIsModalOpen(true)} className="cp-btn is-light mt-8 cursor-pointer self-start">Request a Quote</button>
+        <p className="mt-5 max-w-md text-pretty leading-relaxed text-white/75">A quote is for when you’re ready to start. If you’re not sure yet, <a href="#contact" className="font-semibold text-white underline underline-offset-4">get the free audit first</a>.</p>
       </div>
 
-      <LeadCaptureModal 
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        baseTier={selectedTier}
-        priceRange={priceRange}
-      />
+      <LeadCaptureModal isOpen={isModalOpen} onClose={close} interest="Plan from $999" />
     </section>
   );
 }
