@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Digi Growth Engine",
-  description: "Data-driven marketing and growth strategies for your business.",
+  description: "Social media, Google profile, ads and email for local businesses in the Chicago area, from restaurants to gyms to shops. Start with a free audit.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

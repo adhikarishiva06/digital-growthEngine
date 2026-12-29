@@ -1,66 +1,61 @@
 "use client";
 
-import { useState } from "react";
-import { ChevronDown, Menu, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { ArrowRight, Menu, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
-export default function Navbar() {
-  const [isServicesOpen, setIsServicesOpen] = useState(false);
+// fullName: inside pages open with the full name, because new visitors don’t know what DGE means yet. Once they scroll it becomes the DGE mark.
+// overPhoto: stays on screen while you scroll, with white letters over any section marked data-dark and dark ones over the rest.
+// A white card inside a dark section is marked data-card: the menu gets a dark shade behind it there.
+export default function Navbar({ overPhoto = false, fullName = false }: { overPhoto?: boolean; fullName?: boolean }) {
+  const pages = [["/work", "Our Work"], ["/services", "Services"], ["/#pricing-builder", "Pricing"]];
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [atTop, setAtTop] = useState(true);
+  const [overCard, setOverCard] = useState(false);
+
+  useEffect(() => {
+    if (!overPhoto) return;
+    const under = (what: string) => [...document.querySelectorAll(what)].some((el) => { const r = el.getBoundingClientRect(); return r.top < 40 && r.bottom > 40; });
+    const check = () => { setScrolled(!under("[data-dark]")); setAtTop(window.scrollY < 60); setOverCard(under("[data-card]")); };
+    check();
+    window.addEventListener("scroll", check, { passive: true });
+    return () => window.removeEventListener("scroll", check);
+  }, [overPhoto]);
+
+  const clear = overPhoto && !scrolled && !isMobileMenuOpen;
 
   return (
-    <nav className="absolute top-0 w-full z-50 border-b border-slate-100 bg-white/80 backdrop-blur-md">
-      <div className="container mx-auto px-4 md:px-6 h-16 flex items-center justify-between">
-        <a href="/" className="font-black tracking-tighter text-slate-900 leading-none flex flex-col">
-          <span className="text-lg">Digital</span>
-          <span className="text-purple-600 text-xl">GrowthEngine</span>
-        </a>
+    <nav data-shade={clear && overCard} data-veil={clear && !atTop} className={`${overPhoto ? "fixed" : "absolute"} top-0 w-full z-50 border-b transition-colors duration-300 ${clear ? "border-transparent" : "border-slate-100 bg-white/80 backdrop-blur-md"}`}>
+      <div className={`${overPhoto ? "px-5 md:px-12" : "container mx-auto px-4 md:px-6"} h-18 lg:h-20 flex items-center justify-between`}>
+        <Link href="/" className="shrink-0">
+          {/* The homepage opens with the full name in huge letters, so its menu only needs the DGE mark. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {overPhoto && !(fullName && atTop) ? <img src={`/brand/mark-header-${clear ? "light" : "dark"}.svg`} alt="Digi Growth Engine" width={936} height={528} className="h-10 w-auto lg:h-12" />
+            // eslint-disable-next-line @next/next/no-img-element
+            : <img src={`/brand/name-header${clear ? "-light" : ""}.svg`} alt="Digi Growth Engine" width={1130} height={144} className="h-auto w-[min(250px,calc(100vw-96px))] lg:w-[270px] xl:w-[300px]" />}
+        </Link>
 
         {/* Desktop Menu */}
-        <div className="hidden md:flex items-center gap-8 text-sm font-medium text-slate-600">
-          <div 
-            className="relative"
-            onMouseEnter={() => setIsServicesOpen(true)}
-            onMouseLeave={() => setIsServicesOpen(false)}
-          >
-            <button className="flex items-center gap-1 hover:text-purple-600 transition-colors py-2">
-              Services <ChevronDown className="w-4 h-4" />
-            </button>
-            <AnimatePresence>
-              {isServicesOpen && (
-                <motion.div
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: 10 }}
-                  className="absolute top-full left-0 w-48 bg-white border border-slate-100 shadow-xl rounded-xl py-2 overflow-hidden"
-                >
-                  <a href="/#services" className="block px-4 py-2 hover:bg-purple-50 hover:text-purple-600 transition-colors">Social Media Management</a>
-                  <a href="/#services" className="block px-4 py-2 hover:bg-purple-50 hover:text-purple-600 transition-colors">Local SEO</a>
-                  <a href="/#services" className="block px-4 py-2 hover:bg-purple-50 hover:text-purple-600 transition-colors">AI SEO</a>
-                  <a href="/#services" className="block px-4 py-2 hover:bg-purple-50 hover:text-purple-600 transition-colors">Paid Ads (Meta/Google)</a>
-                  <a href="/#services" className="block px-4 py-2 hover:bg-purple-50 hover:text-purple-600 transition-colors">Email Marketing</a>
-                  <div className="border-t border-slate-100 my-1"></div>
-                  <a href="/custom-quote" className="block px-4 py-2 hover:bg-purple-50 hover:text-purple-600 transition-colors">Build Custom Package</a>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
-          <a href="/#results" className="hover:text-purple-600 transition-colors">Results</a>
-          <a href="/#pricing-builder" className="hover:text-purple-600 transition-colors">Pricing</a>
-          <a href="/#contact" className="hover:text-purple-600 transition-colors">Contact</a>
+        <div className={`hidden lg:flex items-center gap-8 xl:gap-10 whitespace-nowrap text-sm font-medium ${clear ? "nav-clear text-white" : "text-slate-600"}`}>
+          {pages.map(([href, label]) => <a key={href} href={href} className="py-2 hover:text-purple-600 transition-colors">{label}</a>)}
           <button 
             onClick={() => {
-              document.getElementById("pricing-builder")?.scrollIntoView({ behavior: "smooth" });
+              window.location.href = "/#contact";
             }}
-            className="bg-purple-600 text-white px-5 py-2 rounded-full hover:bg-purple-700 transition-colors font-semibold shadow-md shadow-purple-600/20"
+            className={`px-5 py-2 rounded-full transition-colors font-semibold group flex items-center gap-1.5 ${clear ? "bg-white text-purple-800 hover:bg-purple-100" : "bg-purple-600 text-white hover:bg-purple-700 shadow-md shadow-purple-600/20"}`}
           >
-            Get My Diagnostic
+            Get a Free Audit
+            <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
           </button>
         </div>
 
         {/* Mobile Menu Toggle */}
         <button 
-          className="md:hidden text-slate-600"
+          className={`lg:hidden p-2 -mr-2 ${clear ? "text-white" : "text-slate-600"}`}
+          aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
+          aria-expanded={isMobileMenuOpen}
           onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
         >
           {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
@@ -74,32 +69,18 @@ export default function Navbar() {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
-            className="md:hidden bg-white border-b border-slate-100 overflow-hidden"
+            className="lg:hidden bg-white border-b border-slate-100 overflow-hidden"
           >
-            <div className="flex flex-col px-4 py-4 space-y-4 text-sm font-medium text-slate-600">
-              <div className="space-y-2">
-                <div className="text-slate-900 font-bold px-2">Services</div>
-                <div className="pl-4 space-y-2 flex flex-col">
-                  <a href="/#services" className="hover:text-purple-600 p-2" onClick={() => setIsMobileMenuOpen(false)}>Social Media Management</a>
-                  <a href="/#services" className="hover:text-purple-600 p-2" onClick={() => setIsMobileMenuOpen(false)}>Local SEO</a>
-                  <a href="/#services" className="hover:text-purple-600 p-2" onClick={() => setIsMobileMenuOpen(false)}>AI SEO</a>
-                  <a href="/#services" className="hover:text-purple-600 p-2" onClick={() => setIsMobileMenuOpen(false)}>Paid Ads (Meta/Google)</a>
-                  <a href="/#services" className="hover:text-purple-600 p-2" onClick={() => setIsMobileMenuOpen(false)}>Email Marketing</a>
-                  <div className="border-t border-slate-100 my-1"></div>
-                  <a href="/custom-quote" className="hover:text-purple-600 p-2" onClick={() => setIsMobileMenuOpen(false)}>Build Custom Package</a>
-                </div>
-              </div>
-              <a href="/#results" className="px-2 hover:text-purple-600" onClick={() => setIsMobileMenuOpen(false)}>Results</a>
-              <a href="/#pricing-builder" className="px-2 hover:text-purple-600" onClick={() => setIsMobileMenuOpen(false)}>Pricing</a>
-              <a href="/#contact" className="px-2 hover:text-purple-600" onClick={() => setIsMobileMenuOpen(false)}>Contact</a>
+            <div className="flex flex-col px-4 py-4 space-y-4 text-lg font-medium text-slate-600">
+              {pages.map(([href, label]) => <a key={href} href={href} className="px-2 py-1 hover:text-purple-600" onClick={() => setIsMobileMenuOpen(false)}>{label}</a>)}
               <button 
                 onClick={() => {
                   setIsMobileMenuOpen(false);
-                  document.getElementById("pricing-builder")?.scrollIntoView({ behavior: "smooth" });
+                  window.location.href = "/#contact";
                 }}
-                className="w-full bg-purple-600 text-white px-5 py-3 rounded-xl hover:bg-purple-700 transition-colors font-semibold"
+                className="w-full bg-purple-600 text-white px-5 py-3 rounded-full hover:bg-purple-700 transition-colors font-semibold"
               >
-                Get My Diagnostic
+                Get a Free Audit
               </button>
             </div>
           </motion.div>
