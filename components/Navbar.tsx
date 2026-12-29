@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Menu, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -14,6 +14,9 @@ export default function Navbar({ overPhoto = false, fullName = false }: { overPh
   const [scrolled, setScrolled] = useState(false);
   const [atTop, setAtTop] = useState(true);
   const [overCard, setOverCard] = useState(false);
+  // On phones the menu closes first, then the page moves. Doing both at once cancels the scroll.
+  const goTo = useRef("");
+  const leaveMenu = (href: string) => { goTo.current = href; setIsMobileMenuOpen(false); };
 
   useEffect(() => {
     if (!overPhoto) return;
@@ -63,7 +66,7 @@ export default function Navbar({ overPhoto = false, fullName = false }: { overPh
       </div>
 
       {/* Mobile Menu */}
-      <AnimatePresence>
+      <AnimatePresence onExitComplete={() => { if (goTo.current) window.location.href = goTo.current; goTo.current = ""; }}>
         {isMobileMenuOpen && (
           <motion.div
             initial={{ opacity: 0, height: 0 }}
@@ -72,12 +75,9 @@ export default function Navbar({ overPhoto = false, fullName = false }: { overPh
             className="lg:hidden bg-white border-b border-slate-100 overflow-hidden"
           >
             <div className="flex flex-col px-4 py-4 space-y-4 text-lg font-medium text-slate-600">
-              {pages.map(([href, label]) => <a key={href} href={href} className="px-2 py-1 hover:text-purple-600" onClick={() => setIsMobileMenuOpen(false)}>{label}</a>)}
+              {pages.map(([href, label]) => <a key={href} href={href} className="px-2 py-1 hover:text-purple-600" onClick={(e) => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); leaveMenu(href); }}>{label}</a>)}
               <button 
-                onClick={() => {
-                  setIsMobileMenuOpen(false);
-                  window.location.href = "/#contact";
-                }}
+                onClick={() => leaveMenu("/#contact")}
                 className="w-full bg-purple-600 text-white px-5 py-3 rounded-full hover:bg-purple-700 transition-colors font-semibold"
               >
                 Get a Free Audit
